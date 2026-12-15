@@ -12,6 +12,8 @@ public class CardManager : MonoBehaviour
     // まだ引いていないカード
     private List<CardData> deck = new List<CardData>();
 
+    // 画面に表示するカード
+    public CardController[] cardSlots;
     void Start()
     {
         CreateCards();
@@ -121,16 +123,27 @@ public class CardManager : MonoBehaviour
         Debug.Log("カードを引いた：" + card.cardName);
     }
 
-    // 手札を表示
+
     void ShowHand()
     {
-        Debug.Log("現在の手札");
-
-        foreach (CardData card in playerHand)
+        for (int i = 0; i < cardSlots.Length; i++)
         {
-            Debug.Log(card.cardName);
+            if (i < playerHand.Count)
+            {
+                cardSlots[i].gameObject.SetActive(true);
+
+                // カード情報を設定
+                cardSlots[i].SetCard(playerHand[i]);
+            }
+            else
+            {
+                cardSlots[i].gameObject.SetActive(false);
+            }
         }
+
+        Debug.Log("手札を画面に表示しました");
     }
+
 
     // 現在の手札枚数
     public int HandCount()
