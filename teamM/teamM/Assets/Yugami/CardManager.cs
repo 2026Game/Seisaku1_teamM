@@ -9,20 +9,38 @@ public class CardManager : MonoBehaviour
     // プレイヤーの手札
     public List<CardData> playerHand = new List<CardData>();
 
-    // まだ引いていないカード
+    // 山札
     private List<CardData> deck = new List<CardData>();
 
     // 画面に表示するカード
     public CardController[] cardSlots;
+    [Header("プレイヤー・敵のHP")]
+    public int playerHP = 150;
+    public int playerMaxHP = 150;
+
+    public int enemyHP = 100;
+    public int enemyMaxHP = 100;
+
+    [Header("カード効果")]
+    private int barrierCount = 0;
+    private bool enemySkipTurn = false;
+    private bool enemyPoison = false;
+    [Header("カード画像")]
+    public Sprite fireSprite;
+    public Sprite waterSprite;
+    public Sprite grassSprite;
+    public Sprite lightSprite;
+    public Sprite darkSprite;
+
     void Start()
     {
         CreateCards();
 
-        // カードをシャッフル
+        // 山札をシャッフル
         ShuffleDeck();
 
-        // 最初に5枚配る
-        for (int i = 0; i < 5; i++)
+        // 最初に3枚引く
+        for (int i = 0; i < 3; i++)
         {
             DrawCard();
         }
@@ -34,66 +52,45 @@ public class CardManager : MonoBehaviour
     void CreateCards()
     {
         allCards.Add(new CardData(
-            "シンプル魔法",
-            CardType.SimpleMagic,
-            10,
-            "敵に10ダメージ"
-        ));
-
-        allCards.Add(new CardData(
-            "ため魔法",
-            CardType.ChargeMagic,
-            25,
-            "1ターンためて25ダメージ"
-        ));
-
-        allCards.Add(new CardData(
-            "攻撃増加魔法",
-            CardType.AttackBoost,
-            2,
-            "攻撃力を2倍にする"
-        ));
-
-        allCards.Add(new CardData(
-            "炎魔法",
+            "炎",
             CardType.Fire,
-            2,
-            "敵の攻撃力を半減"
+            30,
+            "敵に30ダメージ"
         ));
 
         allCards.Add(new CardData(
-            "水魔法",
+            "水",
             CardType.Water,
             2,
-            "敵の防御力を半減"
+            "敵の攻撃を2回無効化"
         ));
 
         allCards.Add(new CardData(
-            "草魔法",
+            "草",
             CardType.Grass,
-            2,
-            "自分の防御力を2倍"
+            10,
+            "敵に10ダメージ＋1ターン行動不能"
         ));
 
         allCards.Add(new CardData(
-            "光魔法",
+            "光",
             CardType.Light,
-            20,
-            "HPを20回復"
+            40,
+            "自分のHPを40回復"
         ));
 
         allCards.Add(new CardData(
-            "闇魔法",
+            "闇",
             CardType.Dark,
             5,
-            "毎ターン5ダメージ"
+            "敵に毒を付与"
         ));
 
-        // 山札にカードを追加
+        // 5種類を山札に追加
         deck.AddRange(allCards);
     }
 
-    // カードをシャッフル
+    // 山札をシャッフル
     void ShuffleDeck()
     {
         for (int i = 0; i < deck.Count; i++)
@@ -123,7 +120,131 @@ public class CardManager : MonoBehaviour
         Debug.Log("カードを引いた：" + card.cardName);
     }
 
+    // カードを使用
+    // カードを使用
+    public void UseCard(CardData card)
+    {
+        if (card == null)
+            return;
 
+        if (!playerHand.Remove(card))
+            return;
+
+        Debug.Log(card.cardName + "を使用！");
+
+        // カードの効果
+        switch (card.cardType)
+        {
+            case CardType.Fire:
+                enemyHP -= 30;
+                Debug.Log("炎！敵に30ダメージ！");
+                break;
+
+            case CardType.Water:
+                barrierCount += 2;
+                Debug.Log("水！敵の攻撃を2回無効化！");
+                break;
+
+            case CardType.Grass:
+                enemyHP -= 10;
+                enemySkipTurn = true;
+                Debug.Log("草！敵に10ダメージ＋1ターン行動不能！");
+                break;
+
+            case CardType.Light:
+                playerHP += 40;
+
+                if (playerHP > playerMaxHP)
+                    playerHP = playerMaxHP;
+
+                Debug.Log("光！HPを40回復！");
+                break;
+
+            case CardType.Dark:
+                if (enemyPoison)
+                {
+                    enemyHP -= 20;
+                    Debug.Log("闇！毒状態の敵に20ダメージ！");
+                }
+                else
+                {
+                    enemyPoison = true;
+                    Debug.Log("闇！敵を毒状態にした！");
+                }
+                break;
+        }
+
+        // 敵のHPが0以下にならないようにする
+        if (enemyHP < 0)
+            enemyHP = 0;
+
+        // 使用したカードを山札のランダムな位置に戻す
+        int randomIndex = Random.Range(0, deck.Count + 1);
+        deck.Insert(randomIndex, card);
+
+        // 新しいカードを引く
+        DrawCard();
+
+        // 手札を更新
+        ShowHand();
+
+        Debug.Log("プレイヤーHP：" + playerHP);
+        Debug.Log("敵HP：" + enemyHP);
+    }
+
+    // 敵のターン
+    public void EnemyTurn()
+    {
+
+        // 敵が倒されていたら行動しない
+        if (enemyHP <= 0)
+            return;
+
+        // 毒ダメージ
+        if (enemyPoison)
+        {
+            enemyHP -= 5;
+
+            Debug.Log("毒ダメージ！敵に5ダメージ！");
+
+            if (enemyHP <= 0)
+            {
+                enemyHP = 0;
+                Debug.Log("毒で敵を倒した！");
+                return;
+            }
+        }
+
+        // 草による行動不能
+        if (enemySkipTurn)
+        {
+            enemySkipTurn = false;
+            Debug.Log("敵は行動できない！");
+            return;
+        }
+
+        // 水によるバリア
+        if (barrierCount > 0)
+        {
+            barrierCount--;
+            Debug.Log("バリア発動！敵の攻撃を無効化！");
+            return;
+        }
+
+        // 敵の通常攻撃
+        int damage = 10;
+
+        playerHP -= damage;
+
+        if (playerHP < 0)
+            playerHP = 0;
+
+        Debug.Log("敵の攻撃！プレイヤーに" + damage + "ダメージ！");
+        Debug.Log("プレイヤーHP：" + playerHP);
+    }
+
+
+    // 手札を画面に表示
     void ShowHand()
     {
         for (int i = 0; i < cardSlots.Length; i++)
@@ -132,8 +253,36 @@ public class CardManager : MonoBehaviour
             {
                 cardSlots[i].gameObject.SetActive(true);
 
-                // カード情報を設定
-                cardSlots[i].SetCard(playerHand[i]);
+                CardData data = playerHand[i];
+
+                // カードの種類に合わせて画像を設定
+                Sprite sprite = null;
+
+                switch (data.cardType)
+                {
+                    case CardType.Fire:
+                        sprite = fireSprite;
+                        break;
+
+                    case CardType.Water:
+                        sprite = waterSprite;
+                        break;
+
+                    case CardType.Grass:
+                        sprite = grassSprite;
+                        break;
+
+                    case CardType.Light:
+                        sprite = lightSprite;
+                        break;
+
+                    case CardType.Dark:
+                        sprite = darkSprite;
+                        break;
+                }
+
+                // カード情報と画像を設定
+                cardSlots[i].SetCard(data, sprite);
             }
             else
             {
@@ -141,7 +290,7 @@ public class CardManager : MonoBehaviour
             }
         }
 
-        Debug.Log("手札を画面に表示しました");
+        Debug.Log("手札を更新しました");
     }
 
 

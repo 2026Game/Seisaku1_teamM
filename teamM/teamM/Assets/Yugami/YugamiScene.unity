@@ -305,8 +305,15 @@ MonoBehaviour:
   - {fileID: 634597828}
   - {fileID: 437323548}
   - {fileID: 158110738}
-  - {fileID: 815853344}
-  - {fileID: 451696734}
+  playerHP: 150
+  playerMaxHP: 150
+  enemyHP: 100
+  enemyMaxHP: 100
+  fireSprite: {fileID: 0}
+  waterSprite: {fileID: 0}
+  grassSprite: {fileID: 0}
+  lightSprite: {fileID: 0}
+  darkSprite: {fileID: 0}
 --- !u!1 &158110735
 GameObject:
   m_ObjectHideFlags: 0
