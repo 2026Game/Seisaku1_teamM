@@ -20,9 +20,11 @@ public class CardController : MonoBehaviour
         if (cardImage != null)
             cardImage.sprite = sprite;
 
+        // カード名は表示しない
         if (cardNameText != null)
-            cardNameText.text = data.cardName;
+            cardNameText.gameObject.SetActive(false);
 
+        // カードの説明だけ表示する
         if (descriptionText != null)
             descriptionText.text = data.description;
     }

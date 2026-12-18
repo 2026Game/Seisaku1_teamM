@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
-
+using TMPro;
+using UnityEngine.UI;
 public class CardManager : MonoBehaviour
 {
     // カードの一覧
@@ -31,7 +32,12 @@ public class CardManager : MonoBehaviour
     public Sprite grassSprite;
     public Sprite lightSprite;
     public Sprite darkSprite;
-
+    [Header("HP表示")]
+    public TMP_Text playerHPText;
+    public TMP_Text enemyHPText;
+    [Header("HPゲージ")]
+    public Slider playerHPSlider;
+    public Slider enemyHPSlider;
     void Start()
     {
         CreateCards();
@@ -46,6 +52,8 @@ public class CardManager : MonoBehaviour
         }
 
         ShowHand();
+        ShowHand();
+        UpdateHPText();
     }
 
     // カードを作成
@@ -172,11 +180,16 @@ public class CardManager : MonoBehaviour
                     Debug.Log("闇！敵を毒状態にした！");
                 }
                 break;
+               
         }
 
         // 敵のHPが0以下にならないようにする
         if (enemyHP < 0)
             enemyHP = 0;
+        if (enemyHP == 0)
+        {
+            Debug.Log("敵を倒した！");
+        }
 
         // 使用したカードを山札のランダムな位置に戻す
         int randomIndex = Random.Range(0, deck.Count + 1);
@@ -190,6 +203,12 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("プレイヤーHP：" + playerHP);
         Debug.Log("敵HP：" + enemyHP);
+        // 敵のターン
+        if (enemyHP > 0)
+        {
+            EnemyTurn();
+        }
+        UpdateHPText();
     }
 
     // 敵のターン
@@ -292,7 +311,36 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("手札を更新しました");
     }
+  
+    // HPを画面に表示
+    void UpdateHPText()
+    {
+        // プレイヤーHP
+        if (playerHPText != null)
+        {
+            playerHPText.text =
+                "プレイヤー HP：" + playerHP + " / " + playerMaxHP;
+        }
 
+        if (playerHPSlider != null)
+        {
+            playerHPSlider.maxValue = playerMaxHP;
+            playerHPSlider.value = playerHP;
+        }
+
+        // 敵HP
+        if (enemyHPText != null)
+        {
+            enemyHPText.text =
+                "敵 HP：" + enemyHP + " / " + enemyMaxHP;
+        }
+
+        if (enemyHPSlider != null)
+        {
+            enemyHPSlider.maxValue = enemyMaxHP;
+            enemyHPSlider.value = enemyHP;
+        }
+    }
 
     // 現在の手札枚数
     public int HandCount()
