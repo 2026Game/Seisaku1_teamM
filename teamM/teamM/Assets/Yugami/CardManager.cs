@@ -13,6 +13,9 @@ public class CardManager : MonoBehaviour
     // 山札
     private List<CardData> deck = new List<CardData>();
 
+    [Header("ゲーム管理")]
+    public GameDirector gameDirector;
+
     // 画面に表示するカード
     public CardController[] cardSlots;
     [Header("プレイヤー・敵のHP")]
@@ -135,6 +138,9 @@ public class CardManager : MonoBehaviour
         if (card == null)
             return;
 
+        if (gameDirector == null || !gameDirector.CanPlay())
+            return;
+
         if (!playerHand.Remove(card))
             return;
 
@@ -203,16 +209,11 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("プレイヤーHP：" + playerHP);
         Debug.Log("敵HP：" + enemyHP);
-        // 敵のターン
-        if (enemyHP > 0)
-        {
-            EnemyTurn();
-        }
-        UpdateHPText();
+        gameDirector.OnCardUsed();
     }
 
     // 敵のターン
-    public void EnemyTurn()
+    public void EnemyTurn(int damage)
     {
 
         // 敵が倒されていたら行動しない
@@ -250,9 +251,6 @@ public class CardManager : MonoBehaviour
             return;
         }
 
-        // 敵の通常攻撃
-        int damage = 10;
-
         playerHP -= damage;
 
         if (playerHP < 0)
@@ -260,6 +258,7 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("敵の攻撃！プレイヤーに" + damage + "ダメージ！");
         Debug.Log("プレイヤーHP：" + playerHP);
+        gameDirector.OnCardUsed();
     }
 
 
@@ -346,5 +345,12 @@ public class CardManager : MonoBehaviour
     public int HandCount()
     {
         return playerHand.Count;
+    }
+
+    public void ResetEnemyStatus()
+    {
+        barrierCount = 0;
+        enemySkipTurn = false;
+        enemyPoison = false;
     }
 }
