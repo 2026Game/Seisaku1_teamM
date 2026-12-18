@@ -55,7 +55,6 @@ public class CardManager : MonoBehaviour
         }
 
         ShowHand();
-        ShowHand();
         UpdateHPText();
     }
 
@@ -138,9 +137,6 @@ public class CardManager : MonoBehaviour
         if (card == null)
             return;
 
-        if (gameDirector == null || !gameDirector.CanPlay())
-            return;
-
         if (!playerHand.Remove(card))
             return;
 
@@ -209,7 +205,10 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("プレイヤーHP：" + playerHP);
         Debug.Log("敵HP：" + enemyHP);
-        gameDirector.OnCardUsed();
+        if (gameDirector != null)
+        {
+            gameDirector.UpdateHPText();
+        }
     }
 
     // 敵のターン
@@ -258,7 +257,6 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("敵の攻撃！プレイヤーに" + damage + "ダメージ！");
         Debug.Log("プレイヤーHP：" + playerHP);
-        gameDirector.OnCardUsed();
     }
 
 

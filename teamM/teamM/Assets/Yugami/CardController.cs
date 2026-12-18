@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using TMPro;
 
-public class CardController : MonoBehaviour
+public class CardController : MonoBehaviour, IPointerClickHandler
 {
     public Image cardImage;
     public TMP_Text cardNameText;
@@ -12,6 +13,11 @@ public class CardController : MonoBehaviour
 
     private CardManager cardManager;
 
+    void Awake()
+    {
+        cardManager = FindObjectOfType<CardManager>();
+    }
+
     // カード情報を設定
     public void SetCard(CardData data, Sprite sprite)
     {
@@ -20,27 +26,42 @@ public class CardController : MonoBehaviour
         if (cardImage != null)
             cardImage.sprite = sprite;
 
-        // カード名は表示しない
         if (cardNameText != null)
-            cardNameText.gameObject.SetActive(false);
+            cardNameText.text = data.cardName;
 
-        // カードの説明だけ表示する
         if (descriptionText != null)
             descriptionText.text = data.description;
     }
 
     // カードをクリックしたとき
-    public void OnClickCard()
+    public void OnPointerClick(PointerEventData eventData)
     {
+        Debug.Log("カードがクリックされた！");
+
+        // カードデータを確認
         if (cardData == null)
+        {
+            Debug.LogError("カードデータがありません！");
             return;
+        }
 
+        Debug.Log("カード名：" + cardData.cardName);
+
+        // CardManagerを取得
         if (cardManager == null)
+        {
             cardManager = FindObjectOfType<CardManager>();
+        }
 
         if (cardManager == null)
+        {
+            Debug.LogError("CardManagerが見つかりません！");
             return;
+        }
 
+        Debug.Log(cardData.cardName + "がクリックされた！");
+
+        // カードを使用
         cardManager.UseCard(cardData);
     }
 }
