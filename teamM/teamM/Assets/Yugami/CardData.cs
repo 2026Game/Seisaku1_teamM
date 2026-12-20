@@ -2,11 +2,11 @@ using UnityEngine;
 
 public enum CardType
 {
-    Fire,   // ‰Š
-    Water,  // …
-    Grass,  // ‘
-    Light,  // Œõ
-    Dark    // ˆÅ
+    Fire,  // ‰Š
+    Water, // …
+    Grass, // ‘
+    Light, // Œõ
+    Dark   // ˆÅ
 }
 
 [System.Serializable]
@@ -17,11 +17,15 @@ public class CardData
     public int power;
     public string description;
 
-    public CardData(string name, CardType type, int value, string explain)
+    // ƒJ[ƒh‚Ì‰æ‘œ
+    public Sprite cardSprite;
+
+    public CardData(string name, CardType type, int value, string explain, Sprite sprite = null)
     {
         cardName = name;
         cardType = type;
         power = value;
         description = explain;
+        cardSprite = sprite;
     }
 }

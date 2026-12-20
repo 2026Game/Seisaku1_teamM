@@ -173,11 +173,11 @@ MonoBehaviour:
   playerMaxHP: 150
   enemyHP: 100
   enemyMaxHP: 100
-  fireSprite: {fileID: 0}
-  waterSprite: {fileID: 0}
-  grassSprite: {fileID: 0}
-  lightSprite: {fileID: 0}
-  darkSprite: {fileID: 0}
+  fireSprite: {fileID: 21300000, guid: 2d02c0e2c8dc86545bca609b322331df, type: 3}
+  waterSprite: {fileID: 21300000, guid: 932bf5d1871255e45b25823c9d422e04, type: 3}
+  grassSprite: {fileID: 21300000, guid: 5975a7a527fc6db4e8430e1a421c2ca8, type: 3}
+  lightSprite: {fileID: 21300000, guid: 59351bd408fb104489ce5f6a406e5835, type: 3}
+  darkSprite: {fileID: 21300000, guid: b3cc67abbbe0eb342850b7f096a83ccd, type: 3}
   playerHPText: {fileID: 0}
   enemyHPText: {fileID: 0}
   playerHPSlider: {fileID: 0}
@@ -554,6 +554,7 @@ MonoBehaviour:
     cardType: 0
     power: 0
     description: 
+    cardSprite: {fileID: 0}
 --- !u!1 &1621159751
 GameObject:
   m_ObjectHideFlags: 0
@@ -893,6 +894,7 @@ MonoBehaviour:
     cardType: 0
     power: 0
     description: 
+    cardSprite: {fileID: 0}
 --- !u!1 &1888839984
 GameObject:
   m_ObjectHideFlags: 0
@@ -989,6 +991,7 @@ MonoBehaviour:
     cardType: 0
     power: 0
     description: 
+    cardSprite: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
