@@ -13,9 +13,12 @@ public class CardController : MonoBehaviour, IPointerClickHandler
 
     private CardManager cardManager;
 
+    private Vector3 originalPosition;
+
     void Awake()
     {
         cardManager = FindObjectOfType<CardManager>();
+        originalPosition = transform.localPosition;
     }
 
     // カード情報を設定
@@ -33,21 +36,28 @@ public class CardController : MonoBehaviour, IPointerClickHandler
             descriptionText.text = data.description;
     }
 
+    // 融合選択中の見た目を変更
+    public void SetFusionSelected(bool selected)
+    {
+        if (selected)
+        {
+            transform.localPosition = originalPosition + new Vector3(0, 30, 0);
+        }
+        else
+        {
+            transform.localPosition = originalPosition;
+        }
+    }
+
     // カードをクリックしたとき
     public void OnPointerClick(PointerEventData eventData)
     {
-        Debug.Log("カードがクリックされた！");
-
-        // カードデータを確認
         if (cardData == null)
         {
             Debug.LogError("カードデータがありません！");
             return;
         }
 
-        Debug.Log("カード名：" + cardData.cardName);
-
-        // CardManagerを取得
         if (cardManager == null)
         {
             cardManager = FindObjectOfType<CardManager>();
@@ -59,9 +69,18 @@ public class CardController : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        Debug.Log(cardData.cardName + "がクリックされた！");
+        // 左クリック：カード使用
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            Debug.Log(cardData.cardName + "を使用！");
+            cardManager.UseCard(cardData);
+        }
 
-        // カードを使用
-        cardManager.UseCard(cardData);
+        // 右クリック：融合用に選択
+        else if (eventData.button == PointerEventData.InputButton.Right)
+        {
+            Debug.Log(cardData.cardName + "を融合用に選択！");
+            cardManager.SelectFusionCard(cardData);
+        }
     }
 }

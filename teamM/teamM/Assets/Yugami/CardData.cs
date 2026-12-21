@@ -19,6 +19,11 @@ public class CardData
 
     // カードの画像
     public Sprite cardSprite;
+    public bool isFusion = false;
+    
+    // 融合前のカードを保存
+    public CardData fusionCard1;
+    public CardData fusionCard2;
 
     public CardData(string name, CardType type, int value, string explain, Sprite sprite = null)
     {

@@ -13,11 +13,15 @@ public class CardManager : MonoBehaviour
     // 山札
     private List<CardData> deck = new List<CardData>();
 
+    // 画面に表示するカード
+    public CardController[] cardSlots;
+
+    // 融合用に選択したカード
+    private CardData selectedFusionCard = null;
+
     [Header("ゲーム管理")]
     public GameDirector gameDirector;
 
-    // 画面に表示するカード
-    public CardController[] cardSlots;
     [Header("プレイヤー・敵のHP")]
     public int playerHP = 150;
     public int playerMaxHP = 150;
@@ -29,15 +33,30 @@ public class CardManager : MonoBehaviour
     private int barrierCount = 0;
     private bool enemySkipTurn = false;
     private bool enemyPoison = false;
+    
     [Header("カード画像")]
     public Sprite fireSprite;
     public Sprite waterSprite;
     public Sprite grassSprite;
     public Sprite lightSprite;
     public Sprite darkSprite;
+    
+    [Header("融合カード画像")]
+    public Sprite firewaterSprite;
+    public Sprite firegrassSprite;
+    public Sprite watergrassSprite;
+    public Sprite waterlightSprite;
+    public Sprite grasslightSprite;
+    public Sprite grassdarkSprite;
+    public Sprite lightdarkSprite;
+    public Sprite lightfireSprite;
+    public Sprite darkfireSprite;
+    public Sprite darkwaterSprite;
+    
     [Header("HP表示")]
     public TMP_Text playerHPText;
     public TMP_Text enemyHPText;
+    
     [Header("HPゲージ")]
     public Slider playerHPSlider;
     public Slider enemyHPSlider;
@@ -130,7 +149,95 @@ public class CardManager : MonoBehaviour
         Debug.Log("カードを引いた：" + card.cardName);
     }
 
-    // カードを使用
+    // 融合用カードを選択
+    public void SelectFusionCard(CardData card)
+    {
+        // まだ何も選択していない
+        if (selectedFusionCard == null)
+        {
+            selectedFusionCard = card;
+
+            foreach (CardController slot in cardSlots)
+            {
+                if (slot.cardData == card)
+                {
+                    slot.SetFusionSelected(true);
+                    break;
+                }
+            }
+
+            Debug.Log("融合1枚目：" + card.cardName);
+            return;
+        }
+
+        // 同じカードを選択したらキャンセル
+        if (selectedFusionCard == card)
+        {
+            selectedFusionCard = null;
+
+            foreach (CardController slot in cardSlots)
+            {
+                slot.SetFusionSelected(false);
+            }
+
+            Debug.Log("融合をキャンセルしました");
+            return;
+        }
+
+        // 2枚目を選択
+        Debug.Log("融合するカード：" +
+            selectedFusionCard.cardName + " ＋ " + card.cardName);
+
+        // 融合処理を実行
+        FuseCards(selectedFusionCard, card);
+
+        // 選択状態を解除
+        selectedFusionCard = null;
+
+        foreach (CardController slot in cardSlots)
+        {
+            slot.SetFusionSelected(false);
+        }
+    }
+
+    void FuseCards(CardData card1, CardData card2)
+    {
+        // 融合カード同士は融合できない
+        if (card1.isFusion || card2.isFusion)
+        {
+            Debug.Log("融合カードは融合できません");
+            return;
+        }
+
+        // 融合カードを生成
+        CardData fusionCard = new CardData(
+            card1.cardName + "＆" + card2.cardName,
+            card1.cardType,
+            50,
+            "融合カード"
+        );
+
+        fusionCard.isFusion = true;
+
+        // 融合前のカードを保存
+        fusionCard.fusionCard1 = card1;
+        fusionCard.fusionCard2 = card2;
+
+        // 元のカードを手札から削除
+        playerHand.Remove(card1);
+        playerHand.Remove(card2);
+
+        // 融合カードを追加
+        playerHand.Add(fusionCard);
+
+        // 山札から1枚補充
+        DrawCard();
+
+        ShowHand();
+
+        Debug.Log("融合成功：" + fusionCard.cardName);
+    }
+
     // カードを使用
     public void UseCard(CardData card)
     {
@@ -193,9 +300,23 @@ public class CardManager : MonoBehaviour
             Debug.Log("敵を倒した！");
         }
 
-        // 使用したカードを山札のランダムな位置に戻す
-        int randomIndex = Random.Range(0, deck.Count + 1);
-        deck.Insert(randomIndex, card);
+        // 使用したカードを山札に戻す
+        if (card.isFusion)
+        {
+            // 融合カードなら元の2枚に分解
+            if (card.fusionCard1 != null && card.fusionCard2 != null)
+            {
+                deck.Insert(Random.Range(0, deck.Count + 1), card.fusionCard1);
+                deck.Insert(Random.Range(0, deck.Count + 1), card.fusionCard2);
+
+                Debug.Log("融合カードを分解して山札に戻しました！");
+            }
+        }
+        else
+        {
+            // 通常カードならそのまま戻す
+            deck.Insert(Random.Range(0, deck.Count + 1), card);
+        }
 
         // 新しいカードを引く
         DrawCard();
@@ -259,6 +380,53 @@ public class CardManager : MonoBehaviour
         Debug.Log("プレイヤーHP：" + playerHP);
     }
 
+    // 融合カードの画像を取得
+    Sprite GetFusionSprite(CardData card)
+    {
+        string name = card.cardName;
+
+        // 炎＋水
+        if (name == "炎＆水" || name == "水＆炎")
+            return firewaterSprite;
+
+        // 炎＋草
+        if (name == "炎＆草" || name == "草＆炎")
+            return firegrassSprite;
+
+        // 水＋草
+        if (name == "水＆草" || name == "草＆水")
+            return watergrassSprite;
+
+        // 水＋光
+        if (name == "水＆光" || name == "光＆水")
+            return waterlightSprite;
+
+        // 草＋光
+        if (name == "草＆光" || name == "光＆草")
+            return grasslightSprite;
+
+        // 草＋闇
+        if (name == "草＆闇" || name == "闇＆草")
+            return grassdarkSprite;
+
+        // 光＋闇
+        if (name == "光＆闇" || name == "闇＆光")
+            return lightdarkSprite;
+
+        // 光＋炎
+        if (name == "光＆炎" || name == "炎＆光")
+            return lightfireSprite;
+
+        // 闇＋炎
+        if (name == "闇＆炎" || name == "炎＆闇")
+            return darkfireSprite;
+
+        // 闇＋水
+        if (name == "闇＆水" || name == "水＆闇")
+            return darkwaterSprite;
+
+        return null;
+    }
 
     // 手札を画面に表示
     void ShowHand()
@@ -274,27 +442,36 @@ public class CardManager : MonoBehaviour
                 // カードの種類に合わせて画像を設定
                 Sprite sprite = null;
 
-                switch (data.cardType)
+                if (data.isFusion)
                 {
-                    case CardType.Fire:
-                        sprite = fireSprite;
-                        break;
+                    // 融合カード
+                    sprite = GetFusionSprite(data);
+                }
+                else
+                {
+                    // 通常カード
+                    switch (data.cardType)
+                    {
+                        case CardType.Fire:
+                            sprite = fireSprite;
+                            break;
 
-                    case CardType.Water:
-                        sprite = waterSprite;
-                        break;
+                        case CardType.Water:
+                            sprite = waterSprite;
+                            break;
 
-                    case CardType.Grass:
-                        sprite = grassSprite;
-                        break;
+                        case CardType.Grass:
+                            sprite = grassSprite;
+                            break;
 
-                    case CardType.Light:
-                        sprite = lightSprite;
-                        break;
+                        case CardType.Light:
+                            sprite = lightSprite;
+                            break;
 
-                    case CardType.Dark:
-                        sprite = darkSprite;
-                        break;
+                        case CardType.Dark:
+                            sprite = darkSprite;
+                            break;
+                    }
                 }
 
                 // カード情報と画像を設定
