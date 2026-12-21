@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 44153682}
   - component: {fileID: 44153683}
   m_Layer: 0
-  m_Name: GameManager
+  m_Name: CardManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -194,7 +194,7 @@ GameObject:
   - component: {fileID: 121084534}
   - component: {fileID: 121084533}
   m_Layer: 5
-  m_Name: EnemyHP
+  m_Name: enemyHPText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -239,7 +239,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'ENEMY HP : 100'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -319,7 +319,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 121084531}
   m_CullTransparentMesh: 1
---- !u!1 &331614824
+--- !u!1 &161018214
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -327,50 +327,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 331614826}
-  - component: {fileID: 331614825}
+  - component: {fileID: 161018216}
+  - component: {fileID: 161018215}
   m_Layer: 0
-  m_Name: CardManager
+  m_Name: GameDirector
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &331614825
+--- !u!114 &161018215
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 331614824}
+  m_GameObject: {fileID: 161018214}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 357e53993b38c8a4ba27912f972f80e6, type: 3}
+  m_Script: {fileID: 11500000, guid: 28b080ec48b72d84eb2620f0492d6069, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CardManager
-  playerHand: []
-  gameDirector: {fileID: 0}
-  cardSlots: []
-  playerHP: 150
-  playerMaxHP: 150
-  enemyHP: 100
-  enemyMaxHP: 100
-  fireSprite: {fileID: 21300000, guid: 2d02c0e2c8dc86545bca609b322331df, type: 3}
-  waterSprite: {fileID: 21300000, guid: 932bf5d1871255e45b25823c9d422e04, type: 3}
-  grassSprite: {fileID: 21300000, guid: 5975a7a527fc6db4e8430e1a421c2ca8, type: 3}
-  lightSprite: {fileID: 21300000, guid: 59351bd408fb104489ce5f6a406e5835, type: 3}
-  darkSprite: {fileID: 21300000, guid: b3cc67abbbe0eb342850b7f096a83ccd, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::GameDirector
+  cardManager: {fileID: 0}
+  enemyHPText: {fileID: 121084533}
   playerHPText: {fileID: 0}
-  enemyHPText: {fileID: 0}
-  playerHPSlider: {fileID: 0}
-  enemyHPSlider: {fileID: 0}
---- !u!4 &331614826
+--- !u!4 &161018216
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 331614824}
+  m_GameObject: {fileID: 161018214}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 1.25108, y: -3.43901, z: 0}
@@ -486,15 +473,15 @@ RectTransform:
   m_GameObject: {fileID: 1096954602}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1650466752}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: -50}
-  m_SizeDelta: {x: 160, y: 220}
+  m_AnchoredPosition: {x: 120, y: -100}
+  m_SizeDelta: {x: 150, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1096954604
 MonoBehaviour:
@@ -826,15 +813,15 @@ RectTransform:
   m_GameObject: {fileID: 1699280025}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1650466752}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -220, y: -50}
-  m_SizeDelta: {x: 160, y: 220}
+  m_AnchoredPosition: {x: -120, y: -100}
+  m_SizeDelta: {x: 150, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1699280027
 MonoBehaviour:
@@ -923,15 +910,15 @@ RectTransform:
   m_GameObject: {fileID: 1888839984}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1650466752}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -50}
-  m_SizeDelta: {x: 160, y: 220}
+  m_AnchoredPosition: {x: 0, y: -100}
+  m_SizeDelta: {x: 150, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1888839986
 MonoBehaviour:
@@ -1000,4 +987,4 @@ SceneRoots:
   - {fileID: 44153682}
   - {fileID: 1650466752}
   - {fileID: 476636607}
-  - {fileID: 331614826}
+  - {fileID: 161018216}
