@@ -168,6 +168,8 @@ MonoBehaviour:
   - {fileID: 1699280029}
   - {fileID: 1888839988}
   - {fileID: 1096954606}
+  maxFusionCount: 3
+  fusionCount: 0
   gameDirector: {fileID: 161018215}
   fireSprite: {fileID: 21300000, guid: 2d02c0e2c8dc86545bca609b322331df, type: 3}
   waterSprite: {fileID: 21300000, guid: 932bf5d1871255e45b25823c9d422e04, type: 3}
@@ -221,6 +223,9 @@ MonoBehaviour:
   playerHPText: {fileID: 0}
   playerHPSlider: {fileID: 0}
   enemyHPSlider: {fileID: 0}
+  isPlayerTurn: 1
+  enemyAttackDamage: 15
+  cardManager: {fileID: 44153683}
 --- !u!4 &161018216
 Transform:
   m_ObjectHideFlags: 0

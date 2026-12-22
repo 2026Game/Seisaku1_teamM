@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
+
 public class CardManager : MonoBehaviour
 {
     // カードの一覧
@@ -18,6 +19,10 @@ public class CardManager : MonoBehaviour
 
     // 融合用に選択したカード
     private CardData selectedFusionCard = null;
+    
+    // 融合回数
+    [SerializeField] private int maxFusionCount = 3;
+    [SerializeField] private int fusionCount = 0;
 
     [Header("ゲーム管理")]
     public GameDirector gameDirector;
@@ -137,6 +142,12 @@ public class CardManager : MonoBehaviour
     // 融合用カードを選択
     public void SelectFusionCard(CardData card)
     {
+        if (fusionCount >= maxFusionCount)
+        {
+            Debug.Log("融合回数の上限に達しました！");
+            return;
+        }
+
         // まだ何も選択していない
         if (selectedFusionCard == null)
         {
@@ -219,6 +230,10 @@ public class CardManager : MonoBehaviour
         DrawCard();
 
         ShowHand();
+
+        fusionCount++;
+
+        Debug.Log("残り融合回数：" + (maxFusionCount - fusionCount));
 
         Debug.Log("融合成功：" + fusionCard.cardName);
     }
@@ -322,6 +337,12 @@ public class CardManager : MonoBehaviour
         if (gameDirector != null)
         {
             gameDirector.UpdateHPText();
+        }
+
+        // カード使用後に敵のターンへ
+        if (gameDirector != null)
+        {
+            gameDirector.StartEnemyTurn();
         }
     }
 

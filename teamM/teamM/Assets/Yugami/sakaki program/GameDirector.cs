@@ -19,6 +19,13 @@ public class GameDirector : MonoBehaviour
     public Slider playerHPSlider;
     public Slider enemyHPSlider;
 
+    [Header("ターン管理")]
+    public bool isPlayerTurn = true;
+    public int enemyAttackDamage = 15;
+
+    [Header("カード管理")]
+    public CardManager cardManager;
+
     void Start()
     {
         UpdateHPText();
@@ -82,5 +89,24 @@ public class GameDirector : MonoBehaviour
             enemyHPSlider.maxValue = enemyMaxHP;
             enemyHPSlider.value = enemyHP;
         }
+    }
+
+    // 敵のターンを実行
+    public void StartEnemyTurn()
+    {
+        if (!isPlayerTurn)
+            return;
+
+        isPlayerTurn = false;
+
+        Debug.Log("敵のターン開始！");
+
+        if (cardManager != null)
+        {
+            cardManager.EnemyTurn(enemyAttackDamage);
+        }
+        isPlayerTurn = true;
+
+        Debug.Log("プレイヤーのターン開始！");
     }
 }
