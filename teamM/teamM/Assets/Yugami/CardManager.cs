@@ -22,13 +22,6 @@ public class CardManager : MonoBehaviour
     [Header("ゲーム管理")]
     public GameDirector gameDirector;
 
-    [Header("プレイヤー・敵のHP")]
-    public int playerHP = 150;
-    public int playerMaxHP = 150;
-
-    public int enemyHP = 100;
-    public int enemyMaxHP = 100;
-
     [Header("カード効果")]
     private int barrierCount = 0;
     private bool enemySkipTurn = false;
@@ -53,13 +46,6 @@ public class CardManager : MonoBehaviour
     public Sprite darkfireSprite;
     public Sprite darkwaterSprite;
     
-    [Header("HP表示")]
-    public TMP_Text playerHPText;
-    public TMP_Text enemyHPText;
-    
-    [Header("HPゲージ")]
-    public Slider playerHPSlider;
-    public Slider enemyHPSlider;
     void Start()
     {
         CreateCards();
@@ -74,7 +60,6 @@ public class CardManager : MonoBehaviour
         }
 
         ShowHand();
-        UpdateHPText();
     }
 
     // カードを作成
@@ -238,6 +223,47 @@ public class CardManager : MonoBehaviour
         Debug.Log("融合成功：" + fusionCard.cardName);
     }
 
+    // カード1枚分の効果を発動
+    void ApplyCardEffect(CardData card)
+    {
+        switch (card.cardType)
+        {
+            case CardType.Fire:
+                gameDirector.DamageEnemy(30);
+                Debug.Log("炎！敵に30ダメージ！");
+                break;
+
+            case CardType.Water:
+                barrierCount += 2;
+                Debug.Log("水！バリアを2回追加！");
+                break;
+
+            case CardType.Grass:
+                gameDirector.DamageEnemy(10);
+                enemySkipTurn = true;
+                Debug.Log("草！10ダメージ＋敵1ターン行動不能！");
+                break;
+
+            case CardType.Light:
+                gameDirector.HealPlayer(40);
+                Debug.Log("光！HPを40回復！");
+                break;
+
+            case CardType.Dark:
+                if (enemyPoison)
+                {
+                    gameDirector.DamageEnemy(20);
+                    Debug.Log("闇！毒状態の敵に20ダメージ！");
+                }
+                else
+                {
+                    enemyPoison = true;
+                    Debug.Log("闇！毒を付与！");
+                }
+                break;
+        }
+    }
+
     // カードを使用
     public void UseCard(CardData card)
     {
@@ -249,55 +275,22 @@ public class CardManager : MonoBehaviour
 
         Debug.Log(card.cardName + "を使用！");
 
-        // カードの効果
-        switch (card.cardType)
+        // カードの効果を発動
+        if (card.isFusion)
         {
-            case CardType.Fire:
-                enemyHP -= 30;
-                Debug.Log("炎！敵に30ダメージ！");
-                break;
+            // 融合カードなら2枚分の効果を発動
+            if (card.fusionCard1 != null && card.fusionCard2 != null)
+            {
+                ApplyCardEffect(card.fusionCard1);
+                ApplyCardEffect(card.fusionCard2);
 
-            case CardType.Water:
-                barrierCount += 2;
-                Debug.Log("水！敵の攻撃を2回無効化！");
-                break;
-
-            case CardType.Grass:
-                enemyHP -= 10;
-                enemySkipTurn = true;
-                Debug.Log("草！敵に10ダメージ＋1ターン行動不能！");
-                break;
-
-            case CardType.Light:
-                playerHP += 40;
-
-                if (playerHP > playerMaxHP)
-                    playerHP = playerMaxHP;
-
-                Debug.Log("光！HPを40回復！");
-                break;
-
-            case CardType.Dark:
-                if (enemyPoison)
-                {
-                    enemyHP -= 20;
-                    Debug.Log("闇！毒状態の敵に20ダメージ！");
-                }
-                else
-                {
-                    enemyPoison = true;
-                    Debug.Log("闇！敵を毒状態にした！");
-                }
-                break;
-               
+                Debug.Log("融合効果発動：" + card.cardName);
+            }
         }
-
-        // 敵のHPが0以下にならないようにする
-        if (enemyHP < 0)
-            enemyHP = 0;
-        if (enemyHP == 0)
+        else
         {
-            Debug.Log("敵を倒した！");
+            // 通常カードなら1枚分の効果を発動
+            ApplyCardEffect(card);
         }
 
         // 使用したカードを山札に戻す
@@ -324,8 +317,8 @@ public class CardManager : MonoBehaviour
         // 手札を更新
         ShowHand();
 
-        Debug.Log("プレイヤーHP：" + playerHP);
-        Debug.Log("敵HP：" + enemyHP);
+        Debug.Log("プレイヤーHP：" + gameDirector.playerHP);
+        Debug.Log("敵HP：" + gameDirector.enemyHP);
         if (gameDirector != null)
         {
             gameDirector.UpdateHPText();
@@ -335,21 +328,19 @@ public class CardManager : MonoBehaviour
     // 敵のターン
     public void EnemyTurn(int damage)
     {
-
         // 敵が倒されていたら行動しない
-        if (enemyHP <= 0)
+        if (gameDirector.enemyHP <= 0)
             return;
 
         // 毒ダメージ
         if (enemyPoison)
         {
-            enemyHP -= 5;
+            gameDirector.DamageEnemy(5);
 
             Debug.Log("毒ダメージ！敵に5ダメージ！");
 
-            if (enemyHP <= 0)
+            if (gameDirector.enemyHP <= 0)
             {
-                enemyHP = 0;
                 Debug.Log("毒で敵を倒した！");
                 return;
             }
@@ -371,13 +362,10 @@ public class CardManager : MonoBehaviour
             return;
         }
 
-        playerHP -= damage;
-
-        if (playerHP < 0)
-            playerHP = 0;
+        // プレイヤーにダメージ
+        gameDirector.DamagePlayer(damage);
 
         Debug.Log("敵の攻撃！プレイヤーに" + damage + "ダメージ！");
-        Debug.Log("プレイヤーHP：" + playerHP);
     }
 
     // 融合カードの画像を取得
@@ -484,36 +472,6 @@ public class CardManager : MonoBehaviour
         }
 
         Debug.Log("手札を更新しました");
-    }
-  
-    // HPを画面に表示
-    void UpdateHPText()
-    {
-        // プレイヤーHP
-        if (playerHPText != null)
-        {
-            playerHPText.text =
-                "プレイヤー HP：" + playerHP + " / " + playerMaxHP;
-        }
-
-        if (playerHPSlider != null)
-        {
-            playerHPSlider.maxValue = playerMaxHP;
-            playerHPSlider.value = playerHP;
-        }
-
-        // 敵HP
-        if (enemyHPText != null)
-        {
-            enemyHPText.text =
-                "敵 HP：" + enemyHP + " / " + enemyMaxHP;
-        }
-
-        if (enemyHPSlider != null)
-        {
-            enemyHPSlider.maxValue = enemyMaxHP;
-            enemyHPSlider.value = enemyHP;
-        }
     }
 
     // 現在の手札枚数
